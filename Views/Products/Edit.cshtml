@@ -1,0 +1,21 @@
+@model Product
+
+<h1>Edit product</h1>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <label asp-for="Name"></label>
+    <input asp-for="Name" class="form-control" />
+
+    <label asp-for="Price" class="mt-2"></label>
+    <input asp-for="Price" class="form-control" />
+
+    <label asp-for="CategoryId" class="mt-2">Category</label>
+    <select asp-for="CategoryId" asp-items="ViewBag.CategoryList" class="form-select">
+        <option value="">Choose a category</option>
+    </select>
+
+    <button type="submit" class="btn btn-primary mt-2">Save</button>
+    <a asp-action="Index" class="btn btn-secondary mt-2">Cancel</a>
+</form>

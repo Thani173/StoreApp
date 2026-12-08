@@ -1,0 +1,22 @@
+@model Product
+
+<h1>@Model.Name</h1>
+
+<p>Price: @Model.Price</p>
+
+<!-- one to many -->
+<p>Category: @Model.Category?.Name</p>
+
+<!-- one to one -->
+<p>Description: @Model.Detail?.Description</p>
+
+<!-- many to many -->
+<p>Tags:</p>
+<ul>
+    @foreach (Tag tag in Model.Tags)
+    {
+        <li>@tag.Name</li>
+    }
+</ul>
+
+<a asp-action="Index">Back</a>

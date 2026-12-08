@@ -1,0 +1,13 @@
+@model Category
+
+<h1>Add category</h1>
+
+<form asp-action="Create" method="post">
+    <label asp-for="Name"></label>
+    <input asp-for="Name" class="form-control" />
+
+    <label asp-for="Phone" class="mt-2"></label>
+    <input asp-for="Phone" class="form-control" />
+
+    <button type="submit" class="btn btn-primary mt-2">Save</button>
+</form>

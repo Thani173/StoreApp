@@ -13,9 +13,16 @@ namespace StoreApp.Controllers
             _context = context;
         }
 
-        public IActionResult Index() => View(_context.Categories.ToList());
+        public IActionResult Index()
+        {
+            List<Category> categories = _context.Categories.ToList();
+            return View(categories);
+        }
 
-        public IActionResult Create() => View();
+        public IActionResult Create()
+        {
+            return View(new Category());
+        }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -32,8 +39,11 @@ namespace StoreApp.Controllers
 
         public IActionResult Edit(int id)
         {
-            var category = _context.Categories.Find(id);
-            if (category == null) return NotFound();
+            Category? category = _context.Categories.Find(id);
+            if (category == null)
+            {
+                return NotFound();
+            }
             return View(category);
         }
 
@@ -43,9 +53,15 @@ namespace StoreApp.Controllers
         {
             if (ModelState.IsValid)
             {
-                _context.Categories.Update(category);
-                _context.SaveChanges();
-                return RedirectToAction(nameof(Index));
+                Category? existingCategory = _context.Categories.Find(category.Id);
+                if (existingCategory != null)
+                {
+                    existingCategory.Name = category.Name;
+                    existingCategory.Phone = category.Phone;
+                    _context.SaveChanges();
+                    return RedirectToAction(nameof(Index));
+                }
+                return NotFound();
             }
             return View(category);
         }
@@ -54,7 +70,7 @@ namespace StoreApp.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Delete(int id)
         {
-            var category = _context.Categories.Find(id);
+            Category? category = _context.Categories.Find(id);
             if (category != null)
             {
                 _context.Categories.Remove(category);

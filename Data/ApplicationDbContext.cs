@@ -5,11 +5,8 @@ namespace StoreApp.Data
 {
     public class ApplicationDbContext : DbContext
     {
-        // The options arrive from outside. We pass them up to DbContext.
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-            : base(options)
-        {
-        }
+            : base(options) { }
 
         public DbSet<Category> Categories { get; set; }
         public DbSet<Product> Products { get; set; }
@@ -18,19 +15,19 @@ namespace StoreApp.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // one to many
+            // One-to-Many
             modelBuilder.Entity<Product>()
                 .HasOne(p => p.Category)
                 .WithMany(c => c.Products)
                 .HasForeignKey(p => p.CategoryId);
 
-            // one to one
+            // One-to-One
             modelBuilder.Entity<Product>()
                 .HasOne(p => p.Detail)
                 .WithOne(d => d.Product)
                 .HasForeignKey<ProductDetail>(d => d.ProductId);
 
-            // many to many
+            // Many-to-Many
             modelBuilder.Entity<Product>()
                 .HasMany(p => p.Tags)
                 .WithMany(t => t.Products);
@@ -39,7 +36,7 @@ namespace StoreApp.Data
                 .Property(p => p.Price)
                 .HasPrecision(10, 3);
 
-            // seed data: three tags to choose from
+            // Seed Data for Tags
             modelBuilder.Entity<Tag>().HasData(
                 new Tag { Id = 1, Name = "New" },
                 new Tag { Id = 2, Name = "Offer" },

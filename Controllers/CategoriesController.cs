@@ -6,68 +6,61 @@ namespace StoreApp.Controllers
 {
     public class CategoriesController : Controller
     {
-        private ApplicationDbContext _context;
+        private readonly ApplicationDbContext _context;
 
-        // We do not write "new". We ask for the context in the constructor.
         public CategoriesController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        // READ: /Categories
-        public IActionResult Index()
-        {
-            List<Category> categories = _context.Categories.ToList();
-            return View(categories);
-        }
+        public IActionResult Index() => View(_context.Categories.ToList());
 
-        // CREATE, step 1: show the empty form
-        public IActionResult Create()
-        {
-            return View();
-        }
+        public IActionResult Create() => View();
 
-        // CREATE, step 2: the form comes back
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Create(Category category)
         {
-            _context.Categories.Add(category);
-            _context.SaveChanges();
-            return RedirectToAction("Index");
-        }
-
-        // UPDATE, step 1: show the form with the old values
-        public IActionResult Edit(int id)
-        {
-            Category? category = _context.Categories.Find(id);
-            if (category == null)
+            if (ModelState.IsValid)
             {
-                return NotFound();
+                _context.Categories.Add(category);
+                _context.SaveChanges();
+                return RedirectToAction(nameof(Index));
             }
             return View(category);
         }
 
-        // UPDATE, step 2: the form comes back
-        [HttpPost]
-        public IActionResult Edit(Category category)
+        public IActionResult Edit(int id)
         {
-            _context.Categories.Update(category);
-            _context.SaveChanges();
-            return RedirectToAction("Index");
+            var category = _context.Categories.Find(id);
+            if (category == null) return NotFound();
+            return View(category);
         }
 
-        // DELETE
         [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Edit(Category category)
+        {
+            if (ModelState.IsValid)
+            {
+                _context.Categories.Update(category);
+                _context.SaveChanges();
+                return RedirectToAction(nameof(Index));
+            }
+            return View(category);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult Delete(int id)
         {
-            Category? category = _context.Categories.Find(id);
-            if (category == null)
+            var category = _context.Categories.Find(id);
+            if (category != null)
             {
-                return NotFound();
+                _context.Categories.Remove(category);
+                _context.SaveChanges();
             }
-            _context.Categories.Remove(category);
-            _context.SaveChanges();
-            return RedirectToAction("Index");
+            return RedirectToAction(nameof(Index));
         }
     }
 }

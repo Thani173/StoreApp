@@ -1,21 +1,13 @@
-@model Product
-
-<h1>Edit product</h1>
-
+@model StoreApp.Models.Product
+<h2>Edit Product</h2>
 <form asp-action="Edit" method="post">
     <input type="hidden" asp-for="Id" />
-
-    <label asp-for="Name"></label>
-    <input asp-for="Name" class="form-control" />
-
-    <label asp-for="Price" class="mt-2"></label>
-    <input asp-for="Price" class="form-control" />
-
-    <label asp-for="CategoryId" class="mt-2">Category</label>
-    <select asp-for="CategoryId" asp-items="ViewBag.CategoryList" class="form-select">
-        <option value="">Choose a category</option>
-    </select>
-
-    <button type="submit" class="btn btn-primary mt-2">Save</button>
-    <a asp-action="Index" class="btn btn-secondary mt-2">Cancel</a>
+    <div class="mb-3"><label class="form-label">Name</label><input asp-for="Name" class="form-control" /></div>
+    <div class="mb-3"><label class="form-label">Price</label><input asp-for="Price" class="form-control" /></div>
+    <div class="mb-3">
+        <label class="form-label">Category</label>
+        <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryList"><option value="">-- Select --</option></select>
+    </div>
+    <button type="submit" class="btn btn-success">Update</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
 </form>

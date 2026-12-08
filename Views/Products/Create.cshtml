@@ -1,30 +1,23 @@
-@model Product
-
-<h1>Add product</h1>
-
+@model StoreApp.Models.Product
+<h2>Add Product</h2>
 <form asp-action="Create" method="post">
-    <label asp-for="Name"></label>
-    <input asp-for="Name" class="form-control" />
-
-    <label asp-for="Price"></label>
-    <input asp-for="Price" class="form-control" />
-
-    <!-- one to many: choose ONE category -->
-    <label asp-for="CategoryId">Category</label>
-    <select asp-for="CategoryId" asp-items="ViewBag.CategoryList" class="form-control"></select>
-
-    <!-- one to one: the text of the detail -->
-    <label>Description</label>
-    <input name="description" class="form-control" />
-
-    <!-- many to many: choose MANY tags -->
-    <label>Tags</label>
-    @foreach (Tag tag in ViewBag.TagList)
-    {
-        <div>
-            <input type="checkbox" name="tagIds" value="@tag.Id" /> @tag.Name
-        </div>
-    }
-
-    <button type="submit" class="btn btn-primary mt-2">Save</button>
+    <div class="mb-3"><label class="form-label">Name</label><input asp-for="Name" class="form-control" /></div>
+    <div class="mb-3"><label class="form-label">Price</label><input asp-for="Price" class="form-control" /></div>
+    <div class="mb-3">
+        <label class="form-label">Category</label>
+        <select asp-for="CategoryId" class="form-select" asp-items="ViewBag.CategoryList"><option value="">-- Select --</option></select>
+    </div>
+    <div class="mb-3"><label class="form-label">Description</label><input name="description" class="form-control" /></div>
+    <div class="mb-3">
+        <label class="form-label">Tags</label>
+        @foreach (var tag in ViewBag.TagList)
+        {
+            <div class="form-check">
+                <input type="checkbox" name="tagIds" value="@tag.Id" class="form-check-input" />
+                <label class="form-check-label">@tag.Name</label>
+            </div>
+        }
+    </div>
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
 </form>

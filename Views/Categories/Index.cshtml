@@ -1,28 +1,21 @@
-@model List<Category>
-
-<h1>Categories</h1>
-
-<a asp-action="Create" class="btn btn-primary">Add category</a>
-
-<table class="table">
-    <tr>
-        <th>Id</th>
-        <th>Name</th>
-        <th>Phone</th>
-        <th></th>
-    </tr>
-    @foreach (Category item in Model)
-    {
-        <tr>
-            <td>@item.Id</td>
-            <td>@item.Name</td>
-            <td>@item.Phone</td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
-                <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline">
-                    <button type="submit" class="btn btn-link">Delete</button>
-                </form>
-            </td>
-        </tr>
-    }
+@model IEnumerable<StoreApp.Models.Category>
+<h2>Categories</h2>
+<p><a asp-action="Create" class="btn btn-primary">Add New Category</a></p>
+<table class="table table-bordered">
+    <thead><tr><th>Name</th><th>Phone</th><th>Actions</th></tr></thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Name</td>
+                <td>@item.Phone</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
 </table>

@@ -1,13 +1,12 @@
-@model Category
-
-<h1>Add category</h1>
-
-<form asp-action="Create" method="post">
-    <label asp-for="Name"></label>
-    <input asp-for="Name" class="form-control" />
-
-    <label asp-for="Phone" class="mt-2"></label>
-    <input asp-for="Phone" class="form-control" />
-
-    <button type="submit" class="btn btn-primary mt-2">Save</button>
+@model StoreApp.Models.Category
+<h2>@(Model.Id == 0 ? "Add" : "Edit") Category</h2>
+<form asp-action="@(Model.Id == 0 ? "Create" : "Edit")" method="post">
+    @if (Model.Id != 0)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+    <div class="mb-3"><label class="form-label">Name</label><input asp-for="Name" class="form-control" /></div>
+    <div class="mb-3"><label class="form-label">Phone</label><input asp-for="Phone" class="form-control" /></div>
+    <button type="submit" class="btn btn-success">Save</button>
+    <a asp-action="Index" class="btn btn-secondary">Back</a>
 </form>

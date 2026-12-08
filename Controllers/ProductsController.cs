@@ -8,113 +8,109 @@ namespace StoreApp.Controllers
 {
     public class ProductsController : Controller
     {
-        private ApplicationDbContext _context;
+        private readonly ApplicationDbContext _context;
 
         public ProductsController(ApplicationDbContext context)
         {
             _context = context;
         }
 
-        // READ the list. One to many: bring the category WITH each product.
         public IActionResult Index()
         {
-            List<Product> products = _context.Products
+            var products = _context.Products
                 .Include(p => p.Category)
                 .ToList();
             return View(products);
         }
 
-        // READ one product with ALL its relations.
         public IActionResult Details(int id)
         {
-            Product? product = _context.Products
-                .Include(p => p.Category)   // one to many
-                .Include(p => p.Detail)     // one to one
-                .Include(p => p.Tags)       // many to many
+            var product = _context.Products
+                .Include(p => p.Category)
+                .Include(p => p.Detail)
+                .Include(p => p.Tags)
                 .FirstOrDefault(p => p.Id == id);
 
-            if (product == null)
-            {
-                return NotFound();
-            }
+            if (product == null) return NotFound();
             return View(product);
         }
 
-        // CREATE, step 1: the form needs the categories and the tags.
-        public IActionResult Create()
+        public async Task<IActionResult> Create()
         {
-            ViewBag.CategoryList = new SelectList(_context.Categories.ToList(), "Id", "Name");
-            ViewBag.TagList = _context.Tags.ToList();
+            ViewBag.CategoryList = new SelectList(await _context.Categories.ToListAsync(), "Id", "Name");
+            ViewBag.TagList = await _context.Tags.ToListAsync();
             return View();
         }
 
-        // CREATE, step 2: the form comes back.
         [HttpPost]
-        public IActionResult Create(Product product, string description, int[] tagIds)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(Product product, string description, int[] tagIds)
         {
-            // one to many: product.CategoryId is already filled by the form
-
-            // one to one: make the detail and tie it to the product
-            ProductDetail detail = new ProductDetail();
-            detail.Description = description;
-            product.Detail = detail;
-
-            // many to many: find the chosen tags and tie them to the product
-            List<Tag> chosenTags = _context.Tags
-                .Where(t => tagIds.Contains(t.Id))
-                .ToList();
-            product.Tags = chosenTags;
-
-            _context.Products.Add(product);
-            _context.SaveChanges();
-            return RedirectToAction("Index");
-        }
-
-        // UPDATE, step 1: show the form with the old values.
-        public IActionResult Edit(int id)
-        {
-            Product? product = _context.Products.Find(id);
-            if (product == null)
+            if (ModelState.IsValid)
             {
-                return NotFound();
+                product.Detail = new ProductDetail { Description = description };
+
+                if (tagIds != null && tagIds.Length > 0)
+                {
+                    product.Tags = await _context.Tags
+                        .Where(t => tagIds.Contains(t.Id))
+                        .ToListAsync();
+                }
+
+                _context.Products.Add(product);
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
             }
 
-            ViewBag.CategoryList = new SelectList(
-                _context.Categories.ToList(), "Id", "Name", product.CategoryId);
+            ViewBag.CategoryList = new SelectList(await _context.Categories.ToListAsync(), "Id", "Name", product.CategoryId);
+            ViewBag.TagList = await _context.Tags.ToListAsync();
             return View(product);
         }
 
-        // UPDATE, step 2: the form comes back with its hidden Id.
-        [HttpPost]
-        public IActionResult Edit(Product product)
+        public async Task<IActionResult> Edit(int id)
         {
-            Product? existingProduct = _context.Products.Find(product.Id);
-            if (existingProduct == null)
-            {
-                return NotFound();
-            }
+            var product = await _context.Products.FindAsync(id);
+            if (product == null) return NotFound();
 
-            // Update only the fields in this form. Keep the existing Detail and Tags relations.
-            existingProduct.Name = product.Name;
-            existingProduct.Price = product.Price;
-            existingProduct.CategoryId = product.CategoryId;
+            ViewBag.CategoryList = new SelectList(
+                await _context.Categories.ToListAsync(), "Id", "Name", product.CategoryId);
 
-            _context.SaveChanges();
-            return RedirectToAction("Index");
+            return View(product);
         }
 
-        // DELETE
         [HttpPost]
-        public IActionResult Delete(int id)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(Product product)
         {
-            Product? product = _context.Products.Find(id);
-            if (product == null)
+            if (ModelState.IsValid)
             {
-                return NotFound();
+                var existing = await _context.Products.FindAsync(product.Id);
+                if (existing == null) return NotFound();
+
+                existing.Name = product.Name;
+                existing.Price = product.Price;
+                existing.CategoryId = product.CategoryId;
+
+                await _context.SaveChangesAsync();
+                return RedirectToAction(nameof(Index));
             }
-            _context.Products.Remove(product);
-            _context.SaveChanges();
-            return RedirectToAction("Index");
+
+            ViewBag.CategoryList = new SelectList(
+                await _context.Categories.ToListAsync(), "Id", "Name", product.CategoryId);
+            return View(product);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Delete(int id)
+        {
+            var product = await _context.Products.FindAsync(id);
+            if (product != null)
+            {
+                _context.Products.Remove(product);
+                await _context.SaveChangesAsync();
+            }
+            return RedirectToAction(nameof(Index));
         }
     }
 }

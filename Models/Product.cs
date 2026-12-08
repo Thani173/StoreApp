@@ -3,17 +3,17 @@ namespace StoreApp.Models
     public class Product
     {
         public int Id { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
         public decimal Price { get; set; }
 
-        // one to many: the product belongs to one category
+        // One-to-Many
         public int CategoryId { get; set; }
         public Category? Category { get; set; }
 
-        // one to one: the product has one detail
+        // One-to-One
         public ProductDetail? Detail { get; set; }
 
-        // many to many: the product has many tags
+        // Many-to-Many
         public List<Tag> Tags { get; set; } = new List<Tag>();
     }
 }
